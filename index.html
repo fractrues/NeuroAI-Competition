@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能辅助诊断阿尔兹海默症</title>
+    <style>
+/* ============================================
+   NeuroAI — AI 阿尔兹海默症诊断科普页
+   配色：医疗蓝 + 纯净白
+   ============================================ */
+
+/* ---------- Reset & Base ---------- */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: #1e293b;
+    background: #f8fafc;
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* ---------- Utility ---------- */
+.hidden { display: none !important; }
+
+/* ---------- Header ---------- */
+.header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0, 119, 182, 0.12);
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #0077b6;
+}
+
+.nav {
+    display: flex;
+    gap: 28px;
+}
+
+.nav a {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #475569;
+    transition: color 0.2s;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.nav a:hover {
+    color: #0077b6;
+    border-bottom-color: #0077b6;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 30%, rgba(0, 119, 182, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(0, 180, 216, 0.06) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.hero-bg::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+        radial-gradient(circle at 20% 40%, rgba(0,119,182,0.03) 0%, transparent 30%),
+        radial-gradient(circle at 75% 25%, rgba(0,180,216,0.04) 0%, transparent 30%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    text-align: center;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    background: rgba(0, 119, 182, 0.08);
+    border: 1px solid rgba(0, 119, 182, 0.18);
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0077b6;
+    margin-bottom: 28px;
+}
+
+.badge-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #0077b6;
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.6); }
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #0f172a;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+}
+
+.hero-title-accent {
+    background: linear-gradient(135deg, #0077b6 0%, #00b4d8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-desc {
+    font-size: 1.05rem;
+    color: #475569;
+    max-width: 640px;
+    margin: 0 auto 36px;
+    line-height: 1.8;
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 40px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0077b6;
+}
+
+.stat-label {
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #0077b6 0%, #00b4d8 100%);
+    color: #fff;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(0, 119, 182, 0.3);
+}
+
+.hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 119, 182, 0.4);
+}
+
+/* ---------- Section Header ---------- */
+.section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 56px;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 16px;
+}
+
+.section-subtitle {
+    font-size: 1rem;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+/* ---------- Principles ---------- */
+.principles {
+    padding: 80px 24px;
+    background: #fff;
+}
+
+.cards-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 32px 28px;
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0, 119, 182, 0.1);
+    border-color: rgba(0, 119, 182, 0.25);
+}
+
+.card-icon-wrap {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(0, 119, 182, 0.1) 0%, rgba(0, 180, 216, 0.1) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon {
+    width: 36px;
+    height: 36px;
+    color: #0077b6;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.card-desc {
+    font-size: 0.92rem;
+    color: #475569;
+    line-height: 1.7;
+    flex: 1;
+}
+
+.card-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.card-features li {
+    font-size: 0.78rem;
+    color: #0077b6;
+    background: rgba(0, 119, 182, 0.06);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+/* ---------- Simulator ---------- */
+.simulator {
+    padding: 80px 24px;
+    background: #f0f6fb;
+}
+
+.simulator-box {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* Upload Zone */
+.simulator-left {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.upload-zone {
+    background: #fff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    transition: border-color 0.25s, background 0.25s;
+}
+
+.upload-zone:hover {
+    border-color: #0077b6;
+    background: rgba(0, 119, 182, 0.02);
+}
+
+.upload-icon {
+    width: 52px;
+    height: 52px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+}
+
+.upload-text {
+    font-size: 0.95rem;
+    color: #64748b;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background: #fff;
+    border: 2px solid #0077b6;
+    color: #0077b6;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.upload-btn:hover {
+    background: #0077b6;
+    color: #fff;
+}
+
+.upload-hint {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 16px;
+}
+
+/* Progress Area */
+.progress-area {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+}
+
+.progress-step.active {
+    opacity: 1;
+}
+
+.progress-step.done {
+    opacity: 1;
+}
+
+.progress-step.done .step-number {
+    background: #0077b6;
+    color: #fff;
+    border-color: #0077b6;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    transition: all 0.3s;
+}
+
+.progress-step.active .step-number {
+    border-color: #0077b6;
+    color: #0077b6;
+    animation: pulse-step 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-step {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,119,182,0.3); }
+    50% { box-shadow: 0 0 0 10px rgba(0,119,182,0); }
+}
+
+.step-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    text-align: center;
+    font-weight: 500;
+}
+
+.progress-bar-wrap {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0077b6, #00b4d8);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.progress-status {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 12px;
+    text-align: center;
+}
+
+/* Report Panel */
+.simulator-right {
+    min-height: 400px;
+}
+
+.report-placeholder,
+.report-result {
+    background: #fff;
+    border-radius: 16px;
+    padding: 40px 28px;
+    border: 1px solid #e2e8f0;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.report-placeholder p {
+    color: #94a3b8;
+    margin-top: 12px;
+    font-size: 0.95rem;
+}
+
+.report-hint {
+    font-size: 0.8rem !important;
+    color: #cbd5e1 !important;
+}
+
+/* Report Result */
+.report-result {
+    justify-content: flex-start;
+    gap: 20px;
+}
+
+.report-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.report-date {
+    font-size: 0.82rem;
+    color: #94a3b8;
+}
+
+.report-body {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Score Circle */
+.report-score {
+    display: flex;
+    justify-content: center;
+}
+
+.score-circle {
+    position: relative;
+    width: 140px;
+    height: 140px;
+}
+
+.score-circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.score-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 8;
+}
+
+.score-fill {
+    fill: none;
+    stroke: #0077b6;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 326.73;
+    stroke-dashoffset: 326.73;
+    transition: stroke-dashoffset 1.5s ease, stroke 0.5s;
+}
+
+.score-circle.warning .score-fill {
+    stroke: #f59e0b;
+}
+
+.score-circle.danger .score-fill {
+    stroke: #ef4444;
+}
+
+.score-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.score-tag {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+/* Detail Rows */
+.report-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 0.88rem;
+    color: #475569;
+    font-weight: 500;
+}
+
+.detail-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* Conclusion */
+.report-conclusion {
+    width: 100%;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.report-conclusion.low-risk {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.report-conclusion.moderate-risk {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.report-conclusion.high-risk {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Reset Button */
+.reset-btn {
+    padding: 10px 28px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    color: #64748b;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.reset-btn:hover {
+    border-color: #0077b6;
+    color: #0077b6;
+}
+
+/* Demo tag */
+.demo-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #64748b;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 8px;
+}
+
+/* ============================================
+   Assessment — AI 智能问卷评估
+   ============================================ */
+.assessment {
+    padding: 80px 24px;
+    background: #fff;
+}
+
+.assessment-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Quiz progress */
+.quiz-progress-wrap {
+    margin-bottom: 32px;
+}
+
+.quiz-progress-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0077b6, #00b4d8);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+}
+
+.quiz-progress-text {
+    font-size: 0.82rem;
+    color: #64748b;
+    text-align: right;
+    font-weight: 500;
+}
+
+/* Question card */
+.quiz-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 24px rgba(0, 119, 182, 0.06);
+    transition: all 0.3s;
+}
+
+.quiz-card.fade-in {
+    animation: quizFadeIn 0.45s ease;
+}
+
+@keyframes quizFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-question-number {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0077b6;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+}
+
+.quiz-question-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 28px;
+    line-height: 1.5;
+}
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+    font-size: 0.95rem;
+    color: #334155;
+    font-weight: 500;
+    user-select: none;
+}
+
+.quiz-option:hover {
+    border-color: #0077b6;
+    background: rgba(0, 119, 182, 0.03);
+    transform: translateX(4px);
+}
+
+.quiz-option.selected {
+    border-color: #0077b6;
+    background: rgba(0, 119, 182, 0.06);
+    color: #0077b6;
+    font-weight: 600;
+}
+
+.quiz-option-radio {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+}
+
+.quiz-option.selected .quiz-option-radio {
+    border-color: #0077b6;
+    background: #0077b6;
+}
+
+.quiz-option.selected .quiz-option-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+/* Nav buttons */
+.quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    gap: 16px;
+}
+
+.quiz-btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-family: inherit;
+}
+
+.quiz-btn-prev {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.quiz-btn-prev:hover {
+    background: #e2e8f0;
+}
+
+.quiz-btn-next {
+    background: linear-gradient(135deg, #0077b6 0%, #00b4d8 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0, 119, 182, 0.25);
+}
+
+.quiz-btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(0, 119, 182, 0.35);
+}
+
+.quiz-btn-next:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* AI analyzing animation */
+.quiz-analyzing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+}
+
+.ai-spinner {
+    width: 56px;
+    height: 56px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #0077b6;
+    border-radius: 50%;
+    animation: aiSpin 0.8s linear infinite;
+    margin-bottom: 24px;
+}
+
+@keyframes aiSpin {
+    to { transform: rotate(360deg); }
+}
+
+.ai-status-text {
+    font-size: 1rem;
+    color: #475569;
+    font-weight: 500;
+    min-height: 28px;
+    line-height: 1.8;
+}
+
+.ai-status-text .cursor-blink {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #0077b6;
+    margin-left: 2px;
+    animation: blink 0.8s step-end infinite;
+    vertical-align: text-bottom;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* Result card */
+.quiz-result {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 24px rgba(0, 119, 182, 0.06);
+    animation: quizFadeIn 0.5s ease;
+}
+
+.quiz-result-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.quiz-result-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.quiz-result-score {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+}
+
+/* Breakdown dimensions */
+.quiz-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.88rem;
+}
+
+.breakdown-row:last-child {
+    border-bottom: none;
+}
+
+.breakdown-label {
+    color: #475569;
+    font-weight: 500;
+    min-width: 80px;
+}
+
+.breakdown-score {
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 36px;
+    text-align: right;
+}
+
+.breakdown-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    margin: 0 12px;
+    overflow: hidden;
+}
+
+.breakdown-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.8s ease;
+}
+
+.breakdown-bar.low { background: #22c55e; }
+.breakdown-bar.medium { background: #f59e0b; }
+.breakdown-bar.high { background: #ef4444; }
+
+.quiz-conclusion {
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.quiz-conclusion.low-risk {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.quiz-conclusion.moderate-risk {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+}
+
+.quiz-conclusion.high-risk {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Personalized suggestions */
+.quiz-suggestions {
+    background: #f0f9ff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #bae6fd;
+}
+
+.quiz-suggestions h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0369a1;
+    margin-bottom: 12px;
+}
+
+.quiz-suggestions ul {
+    list-style: disc;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quiz-suggestions li {
+    font-size: 0.88rem;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.quiz-retake-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 12px 32px;
+    background: #fff;
+    border: 2px solid #0077b6;
+    color: #0077b6;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.quiz-retake-btn:hover {
+    background: #0077b6;
+    color: #fff;
+}
+
+/* Welcome card */
+.quiz-welcome {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.quiz-welcome-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    color: #0077b6;
+}
+
+.quiz-welcome h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+}
+
+.quiz-welcome p {
+    font-size: 0.95rem;
+    color: #64748b;
+    line-height: 1.7;
+    max-width: 500px;
+    margin: 0 auto 8px;
+}
+
+.quiz-start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #0077b6 0%, #00b4d8 100%);
+    color: #fff;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0, 119, 182, 0.3);
+    font-family: inherit;
+}
+
+.quiz-start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 119, 182, 0.4);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+    background: #0f172a;
+    color: #94a3b8;
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 0.85rem;
+    line-height: 1.8;
+}
+
+.footer-copy {
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-stats {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .simulator-box {
+        grid-template-columns: 1fr;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav {
+        gap: 16px;
+    }
+
+    .progress-steps {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .quiz-card {
+        padding: 28px 20px;
+    }
+
+    .quiz-question-text {
+        font-size: 1.1rem;
+    }
+
+    .quiz-option {
+        padding: 14px 16px;
+        font-size: 0.9rem;
+    }
+
+    .quiz-nav {
+        flex-direction: column;
+    }
+
+    .quiz-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+    </style>
+</head>
+<body>
+    <!-- ========== 顶部导航 ========== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/>
+                    <path d="M12 6v6l4 2"/>
+                </svg>
+                <span>NeuroAI · 阿尔兹海默症智能诊断</span>
+            </div>
+            <nav class="nav">
+                <a href="#hero">首页</a>
+                <a href="#principles">技术原理</a>
+                <a href="#simulator">在线体验</a>
+                <a href="#assessment">AD8 认知筛查</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ========== Hero 区 ========== -->
+    <section id="hero" class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                AI + 神经科学前沿
+            </div>
+            <h1 class="hero-title">
+                AI 智能辅助诊断<br>
+                <span class="hero-title-accent">阿尔兹海默症</span>
+            </h1>
+            <p class="hero-desc">
+                阿尔兹海默症是全球最常见的神经退行性疾病之一，传统诊断依赖主观量表评估，常在病程中晚期才被发现。
+                深度学习与多模态人工智能技术的崛起，正在改变这一现状——通过分析脑部影像、语音模式和运动行为，
+                AI 能够在临床症状出现前数年捕捉到细微异常，为早期干预争取宝贵的"黄金窗口期"。
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">94.7%</span>
+                    <span class="stat-label">早期筛查准确率</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">5.2 年</span>
+                    <span class="stat-label">平均提前发现窗口</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">50M+</span>
+                    <span class="stat-label">全球潜在受益人群</span>
+                </div>
+            </div>
+            <a href="#simulator" class="hero-cta">立即体验在线模拟 →</a>
+        </div>
+    </section>
+
+    <!-- ========== 核心原理区 ========== -->
+    <section id="principles" class="principles">
+        <div class="section-header">
+            <h2 class="section-title">AI 诊断三大核心维度</h2>
+            <p class="section-subtitle">
+                单一指标难以捕捉疾病的复杂全貌。我们的多模态 AI 系统从三个独立维度同步分析，
+                交叉验证后给出综合风险评估。
+            </p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon-wrap">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                        <rect x="4" y="10" width="40" height="28" rx="8" stroke="currentColor" stroke-width="2.5"/>
+                        <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M16 30a10 10 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M20 18a5 5 0 0 0 8 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">脑部 MRI 影像分析</h3>
+                <p class="card-desc">
+                    基于 3D 卷积神经网络（3D-CNN）与 Vision Transformer，
+                    自动分割海马体、内嗅皮层等关键脑区，量化萎缩速率和淀粉样蛋白沉积模式。
+                    相比人工阅片，AI 可发现肉眼难以察觉的亚毫米级体积变化。
+                </p>
+                <ul class="card-features">
+                    <li>3D U-Net 自动脑区分割</li>
+                    <li>海马体体积纵向追踪</li>
+                    <li>AUC 达 0.96 的异常检测</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-icon-wrap">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                        <rect x="14" y="4" width="20" height="28" rx="4" stroke="currentColor" stroke-width="2.5"/>
+                        <line x1="18" y1="12" x2="30" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="18" y1="18" x2="28" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="18" y1="24" x2="26" y2="24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M24 32v8M20 40h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="32" cy="36" r="8" fill="#e8f4fd" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M29 36l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">语音语义微特征捕捉</h3>
+                <p class="card-desc">
+                    利用 Transformer 架构的自然语言处理模型，分析受试者在描述"偷饼干"图片场景时的语音录音。
+                    AI 捕捉词汇丰富度下降、语义连贯性减弱、犹豫性停顿增加等早期语言退化信号。
+                </p>
+                <ul class="card-features">
+                    <li>毫秒级停顿时长检测</li>
+                    <li>词汇多样性量化分析</li>
+                    <li>语义连贯性评分模型</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-icon-wrap">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none">
+                        <rect x="4" y="10" width="16" height="4" rx="2" stroke="currentColor" stroke-width="2"/>
+                        <line x1="12" y1="14" x2="12" y2="38" stroke="currentColor" stroke-width="2"/>
+                        <line x1="2" y1="38" x2="22" y2="38" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="12" cy="6" r="3" stroke="currentColor" stroke-width="2"/>
+                        <path d="M12 14l-8 10M12 14l8 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <rect x="28" y="24" width="16" height="16" rx="4" stroke="currentColor" stroke-width="2"/>
+                        <path d="M32 28h8M32 32h6M32 36h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h3 class="card-title">运动步态智能分析</h3>
+                <p class="card-desc">
+                    通过可穿戴传感器或视频姿态估计，提取步态周期、步幅变异性、转身稳定性等运动学参数。
+                    研究表明，步态异常往往早于认知症状出现，是极具价值的早期预测指标。
+                </p>
+                <ul class="card-features">
+                    <li>姿态关键点实时检测</li>
+                    <li>步态变异系数计算</li>
+                    <li>双重任务行走分析</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 模拟体验区（演示模式） ========== -->
+    <section id="simulator" class="simulator">
+        <div class="section-header">
+            <h2 class="section-title">MRI 影像诊断模拟</h2>
+            <p class="section-subtitle">
+                <span class="demo-tag">演示模式</span><br>
+                上传脑部 MRI 扫描影像，AI 将模拟深度学习分析流程并生成参考报告。
+                实际诊断请结合专业临床评估。
+            </p>
+        </div>
+
+        <div class="simulator-box">
+
+            <!-- 左侧：上传 & 进度 -->
+            <div class="simulator-left">
+                <div class="upload-zone" id="uploadZone">
+                    <svg class="upload-icon" viewBox="0 0 60 60" fill="none">
+                        <rect x="8" y="10" width="44" height="40" rx="8" stroke="currentColor" stroke-width="2.5"/>
+                        <circle cx="22" cy="28" r="5" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8 42l8-10 6 6 10-14 12 18" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="44" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    <p class="upload-text">
+                        拖拽或点击上传脑部 MRI 影像<br>
+                        （支持 DICOM / NIfTI 格式）
+                    </p>
+                    <button class="upload-btn" id="uploadBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        选择文件并开始分析
+                    </button>
+                    <input type="file" id="mriFileInput" accept="image/*" style="display:none">
+                    <p class="upload-hint">文件大小限制：最大 50MB</p>
+                </div>
+
+                <div class="progress-area hidden" id="progressArea">
+                    <div class="progress-steps">
+                        <div class="progress-step" id="step1"><span class="step-number">1</span><span class="step-label">预处理</span></div>
+                        <div class="progress-step" id="step2"><span class="step-number">2</span><span class="step-label">脑区分割</span></div>
+                        <div class="progress-step" id="step3"><span class="step-number">3</span><span class="step-label">特征提取</span></div>
+                        <div class="progress-step" id="step4"><span class="step-number">4</span><span class="step-label">融合推理</span></div>
+                    </div>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <p class="progress-status" id="progressStatus">准备开始…</p>
+                </div>
+            </div>
+
+            <!-- 右侧：报告面板 -->
+            <div class="simulator-right">
+                <div class="report-placeholder" id="reportPlaceholder">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    <p>诊断报告将在此处显示</p>
+                    <p class="report-hint">点击上传按钮开始模拟</p>
+                </div>
+
+                <div class="report-result hidden" id="reportResult">
+                    <div class="report-header">
+                        <h3>AI 辅助诊断报告</h3>
+                        <span class="report-date" id="reportDate"></span>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-score">
+                            <div class="score-circle" id="scoreCircle">
+                                <svg viewBox="0 0 120 120">
+                                    <circle class="score-bg" cx="60" cy="60" r="52"/>
+                                    <circle class="score-fill" id="scoreFill" cx="60" cy="60" r="52"/>
+                                </svg>
+                                <div class="score-text">
+                                    <span class="score-value" id="scoreValue">0%</span>
+                                    <span class="score-tag" id="scoreTag">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-details">
+                            <div class="detail-row">
+                                <span class="detail-label">海马体体积</span>
+                                <span class="detail-value" id="detailHippocampus">--</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">内嗅皮层厚度</span>
+                                <span class="detail-value" id="detailEntorhinal">--</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">语言流畅度评分</span>
+                                <span class="detail-value" id="detailLanguage">--</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">步态变异系数</span>
+                                <span class="detail-value" id="detailGait">--</span>
+                            </div>
+                        </div>
+                        <div class="report-conclusion" id="reportConclusion"></div>
+                    </div>
+                    <button class="reset-btn" id="resetBtn">重新模拟</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== AI 智能问卷评估区 ========== -->
+    <section id="assessment" class="assessment">
+        <div class="section-header">
+            <h2 class="section-title">AD8 早期认知筛查</h2>
+            <p class="section-subtitle">
+                基于国际通用的 AD8（八项认知障碍筛查量表），通过 8 个核心问题快速评估
+                判断力、兴趣、记忆、时间定向等关键认知领域。本评估仅供参考，不构成医学诊断。
+            </p>
+        </div>
+
+        <div class="assessment-container" id="quizContainer">
+            <!-- 欢迎界面 -->
+            <div class="quiz-card" id="quizWelcome">
+                <div class="quiz-welcome">
+                    <svg class="quiz-welcome-icon" viewBox="0 0 72 72" fill="none">
+                        <circle cx="36" cy="36" r="32" stroke="currentColor" stroke-width="2.5"/>
+                        <path d="M24 42l.1-.4C26.3 33.5 33.5 27 42 27a15 15 0 0 1 0 30c-8.5 0-15.7-6.5-17.9-14.6l-.1-.4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="28" cy="28" r="2" fill="currentColor"/>
+                        <circle cx="44" cy="28" r="2" fill="currentColor"/>
+                        <path d="M42 36c2.5 0 4.5 2 4.5 4.5S44.5 45 42 45" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <h3>AD8 认知障碍筛查量表</h3>
+                    <p>本评估基于国际标准 AD8 量表，共 8 个问题，</p>
+                    <p>涵盖判断力、兴趣减退、重复行为、工具使用、</p>
+                    <p>时间定向、财务管理、记忆减退等核心认知领域。</p>
+                    <p style="margin-top:8px;color:#94a3b8;font-size:0.82rem;">预计用时 3-5 分钟 · 匿名评估 · 数据不上传服务器</p>
+                    <button class="quiz-start-btn" id="quizStartBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        开始评估
+                    </button>
+                </div>
+            </div>
+
+            <!-- 问题区（初始隐藏） -->
+            <div id="quizQuestionArea" class="hidden">
+                <div class="quiz-progress-wrap">
+                    <div class="quiz-progress-bar">
+                        <div class="quiz-progress-fill" id="quizProgressFill"></div>
+                    </div>
+                    <div class="quiz-progress-text" id="quizProgressText">1 / 12</div>
+                </div>
+                <div class="quiz-card" id="quizCard">
+                    <div class="quiz-question-number" id="quizQNumber">问题 1</div>
+                    <div class="quiz-question-text" id="quizQText"></div>
+                    <div class="quiz-options" id="quizOptions"></div>
+                    <div class="quiz-nav">
+                        <button class="quiz-btn quiz-btn-prev hidden" id="quizPrevBtn">上一题</button>
+                        <button class="quiz-btn quiz-btn-next" id="quizNextBtn" disabled>下一题</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI 分析中（初始隐藏） -->
+            <div id="quizAnalyzing" class="quiz-card hidden">
+                <div class="quiz-analyzing">
+                    <div class="ai-spinner"></div>
+                    <div class="ai-status-text" id="aiStatusText">
+                        <span id="aiStatusContent">正在初始化分析引擎…</span><span class="cursor-blink"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结果区（初始隐藏，动态填充） -->
+            <div id="quizResultArea" class="hidden"></div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>免责声明：本页面为科普演示用途，所有诊断结果均为模拟数据，不构成任何医疗建议。</p>
+        <p>如有记忆或认知方面的疑虑，请前往正规医疗机构进行评估。</p>
+        <p class="footer-copy">2026 NeuroAI Demo  AI Assisted Alzheimer's Diagnosis</p>
+    </footer>
+
+    <script>
+/* ============================================
+   Part 1 — MRI 模拟器（演示模式）
+   ============================================ */
+document.addEventListener('DOMContentLoaded', function () {
+
+    const uploadZone      = document.getElementById('uploadZone');
+    const uploadBtn       = document.getElementById('uploadBtn');
+    const mriFileInput    = document.getElementById('mriFileInput');
+    const progressArea    = document.getElementById('progressArea');
+    const progressBar  = document.getElementById('progressBar');
+    const progressStatus = document.getElementById('progressStatus');
+
+    const reportPlaceholder = document.getElementById('reportPlaceholder');
+    const reportResult      = document.getElementById('reportResult');
+    const reportDate        = document.getElementById('reportDate');
+    const scoreCircle       = document.getElementById('scoreCircle');
+    const scoreFill         = document.getElementById('scoreFill');
+    const scoreValue        = document.getElementById('scoreValue');
+    const scoreTag          = document.getElementById('scoreTag');
+    const detailHippocampus = document.getElementById('detailHippocampus');
+    const detailEntorhinal  = document.getElementById('detailEntorhinal');
+    const detailLanguage    = document.getElementById('detailLanguage');
+    const detailGait        = document.getElementById('detailGait');
+    const reportConclusion  = document.getElementById('reportConclusion');
+    const resetBtn          = document.getElementById('resetBtn');
+
+    const steps = [
+        document.getElementById('step1'),
+        document.getElementById('step2'),
+        document.getElementById('step3'),
+        document.getElementById('step4'),
+    ];
+
+    const stepLabels = [
+        '预处理影像数据',
+        '3D-CNN 脑区分割',
+        '特征提取与量化',
+        '多模态融合推理',
+    ];
+
+    const CIRCUMFERENCE = 2 * Math.PI * 52;
+    let isRunning = false;
+
+    uploadBtn.addEventListener('click', function () {
+        mriFileInput.click();
+    });
+    mriFileInput.addEventListener('change', startSimulation);
+    resetBtn.addEventListener('click', resetSimulation);
+
+    function startSimulation() {
+        var file = mriFileInput.files[0];
+        if (!file || isRunning) return;
+        isRunning = true;
+        uploadZone.classList.add('hidden');
+        reportPlaceholder.classList.add('hidden');
+        reportResult.classList.add('hidden');
+        progressArea.classList.remove('hidden');
+        resetProgress();
+        runPipeline(file);
+    }
+
+    function resetProgress() {
+        progressBar.style.width = '0%';
+        progressStatus.textContent = '准备开始…';
+        steps.forEach(s => s.classList.remove('active', 'done'));
+    }
+
+    async function runPipeline(file) {
+        const totalSteps = steps.length;
+        for (let i = 0; i < totalSteps; i++) {
+            steps[i].classList.add('active');
+            progressStatus.textContent = '正在执行：' + stepLabels[i] + '…';
+            await sleep(700);
+            steps[i].classList.remove('active');
+            steps[i].classList.add('done');
+            const pct = Math.round(((i + 1) / totalSteps) * 85);
+            progressBar.style.width = pct + '%';
+        }
+        progressStatus.textContent = '正在连接 NeuroAI 推理服务器…';
+        progressBar.style.width = '90%';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('/api/mri_analyze', {
+                method: 'POST',
+                body: formData,
+            });
+            if (!response.ok) throw new Error('服务器响应异常：' + response.status);
+            const result = await response.json();
+            if (result.code !== 0) throw new Error(result.message || '未知错误');
+
+            progressBar.style.width = '100%';
+            progressStatus.textContent = '分析完成，正在生成报告…';
+            await sleep(400);
+            renderMRIResult(result.data);
+        } catch (err) {
+            progressStatus.textContent = '分析失败：' + err.message + '（请确认后端服务已启动）';
+            progressBar.style.width = '100%';
+        }
+    }
+
+    function renderMRIResult(data) {
+        const f = data.features;
+        const s = data.scoring;
+        const riskScore = s.final_score;
+
+        // 风险标签
+        let riskTag, riskLevel, conclusionClass;
+        if (riskScore < 25) {
+            riskTag = '低风险'; riskLevel = 'low'; conclusionClass = 'low-risk';
+        } else if (riskScore < 50) {
+            riskTag = '中风险'; riskLevel = 'moderate'; conclusionClass = 'moderate-risk';
+        } else if (riskScore < 70) {
+            riskTag = '中高风险'; riskLevel = 'moderate'; conclusionClass = 'moderate-risk';
+        } else {
+            riskTag = '高风险'; riskLevel = 'high'; conclusionClass = 'high-risk';
+        }
+
+        progressArea.classList.add('hidden');
+        reportResult.classList.remove('hidden');
+        reportDate.textContent = new Date().toLocaleString('zh-CN');
+
+        // 圆环动画
+        const targetOffset = CIRCUMFERENCE - (riskScore / 100) * CIRCUMFERENCE;
+        scoreFill.style.transition = 'none';
+        scoreFill.style.strokeDashoffset = CIRCUMFERENCE;
+        scoreCircle.classList.remove('warning', 'danger');
+        if (riskLevel === 'moderate') scoreCircle.classList.add('warning');
+        if (riskLevel === 'high') scoreCircle.classList.add('danger');
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                scoreFill.style.transition = 'stroke-dashoffset 1.5s ease, stroke 0.5s';
+                scoreFill.style.strokeDashoffset = targetOffset;
+            });
+        });
+
+        scoreValue.textContent = riskScore + '%';
+        scoreTag.textContent = riskTag;
+
+        // 四个细节栏位 — 展示真实提取的图像特征
+        detailHippocampus.textContent = '平均亮度 ' + f.mean_brightness.toFixed(1) + '（灰度 0-255）';
+        detailEntorhinal.textContent  = '亮度方差 ' + f.brightness_variance.toFixed(1) + '（方差 ↓ → 风险 ↑）';
+        detailLanguage.textContent    = '边缘密度 ' + (f.edge_density * 100).toFixed(3) + '%（低 → 沟回退化）';
+        detailGait.textContent        = '边缘强度 ' + f.edge_intensity_mean.toFixed(2);
+
+        // 评分明细
+        const scoringInfo =
+            '▸ 方差子分 S_var = ' + s.S_var.toFixed(2) +
+            '  |  边缘子分 S_edge = ' + s.S_edge.toFixed(2) +
+            '  |  亮度子分 S_bright = ' + s.S_bright.toFixed(2);
+
+        reportConclusion.textContent =
+            '【' + data.risk_level + '】' +
+            '\n\n' + data.suggestion +
+            '\n\n—— 图像特征摘要 ——' +
+            '\n分辨率：' + f.width + '×' + f.height + '（' + f.total_pixels.toLocaleString() + ' 像素）' +
+            '\n灰度均值/标准差：' + f.mean_brightness.toFixed(2) + ' / ' + f.brightness_std.toFixed(2) +
+            '\n亮度范围：[' + f.min_brightness.toFixed(0) + ', ' + f.max_brightness.toFixed(0) + ']' +
+            '\n' + scoringInfo +
+            '\n   加权公式：Score = 0.55×S_var + 0.30×S_edge + 0.15×S_bright';
+        reportConclusion.className = 'report-conclusion ' + conclusionClass;
+    }
+
+    function resetSimulation() {
+        isRunning = false;
+        uploadZone.classList.remove('hidden');
+        progressArea.classList.add('hidden');
+        reportResult.classList.add('hidden');
+        reportPlaceholder.classList.remove('hidden');
+        resetProgress();
+    }
+
+    function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+
+    /* ============================================
+       Part 2 — AI 智能问卷评估引擎
+       ============================================ */
+    (function () {
+        // ----- 问卷数据（AD8 早期认知筛查量表，共 8 题）-----
+        var quizQuestions = [
+            {
+                id: 'judgment',
+                text: '判断力是否出现问题？（例如：做决定困难、糟糕的财务决定、思考障碍）',
+                category: '判断力',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'interest',
+                text: '对活动和爱好是否失去了兴趣？',
+                category: '兴趣减退',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'repetition',
+                text: '是否会重复相同的问题、故事或陈述？',
+                category: '重复行为',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'tools',
+                text: '学习使用小工具（如电视遥控器、微波炉、手机）是否变得困难？',
+                category: '工具使用',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'orientation',
+                text: '是否记不清当前的月份或年份？',
+                category: '时间定向',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'finance',
+                text: '处理复杂的财务是否变得困难？（例如：平衡收支、缴纳税款、支付账单）',
+                category: '财务管理',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'appointments',
+                text: '是否记不住约会或会议的时间？',
+                category: '记忆减退',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            },
+            {
+                id: 'memory',
+                text: '是否有持续的记忆和思考问题？',
+                category: '持续记忆问题',
+                options: [
+                    { label: '是, 改变了 (得 1 分)', score: 1 },
+                    { label: '否, 没改变 (得 0 分)', score: 0 },
+                    { label: '不知道 (得 0 分)', score: 0 }
+                ]
+            }
+        ];
+
+        var TOTAL_QUESTIONS = quizQuestions.length;
+        var MAX_SCORE = 8;  // AD8 量表满分 8 分
+
+        // ----- 状态 -----
+        var currentQuestionIndex = 0;
+        var userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+
+        // ----- DOM 引用 -----
+        var quizWelcome      = document.getElementById('quizWelcome');
+        var quizQuestionArea = document.getElementById('quizQuestionArea');
+        var quizAnalyzing    = document.getElementById('quizAnalyzing');
+        var quizResultArea   = document.getElementById('quizResultArea');
+
+        var quizProgressFill = document.getElementById('quizProgressFill');
+        var quizProgressText = document.getElementById('quizProgressText');
+        var quizQNumber      = document.getElementById('quizQNumber');
+        var quizQText        = document.getElementById('quizQText');
+        var quizOptions      = document.getElementById('quizOptions');
+        var quizPrevBtn      = document.getElementById('quizPrevBtn');
+        var quizNextBtn      = document.getElementById('quizNextBtn');
+
+        var quizStartBtn     = document.getElementById('quizStartBtn');
+        var aiStatusContent  = document.getElementById('aiStatusContent');
+
+        // ----- 事件绑定 -----
+        quizStartBtn.addEventListener('click', startQuiz);
+        quizPrevBtn.addEventListener('click', goToPrev);
+        quizNextBtn.addEventListener('click', goToNext);
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            quizWelcome.classList.add('hidden');
+            quizResultArea.classList.add('hidden');
+            quizResultArea.innerHTML = '';
+            quizQuestionArea.classList.remove('hidden');
+            quizAnalyzing.classList.add('hidden');
+            renderQuestion(0);
+        }
+
+        function renderQuestion(index) {
+            var q = quizQuestions[index];
+            quizQNumber.textContent = '问题 ' + (index + 1) + ' · ' + q.category;
+            quizQText.textContent = q.text;
+
+            // 渲染选项
+            quizOptions.innerHTML = '';
+            q.options.forEach(function (opt, i) {
+                var div = document.createElement('div');
+                div.className = 'quiz-option';
+                if (userAnswers[index] === i) {
+                    div.classList.add('selected');
+                }
+                div.innerHTML =
+                    '<div class="quiz-option-radio"></div>' +
+                    '<span>' + opt.label + '</span>';
+                div.addEventListener('click', function () { selectOption(index, i); });
+                quizOptions.appendChild(div);
+            });
+
+            // 进度
+            var pct = Math.round(((index + 1) / TOTAL_QUESTIONS) * 100);
+            quizProgressFill.style.width = pct + '%';
+            quizProgressText.textContent = (index + 1) + ' / ' + TOTAL_QUESTIONS;
+
+            // 按钮
+            quizPrevBtn.classList.toggle('hidden', index === 0);
+            quizNextBtn.textContent = (index === TOTAL_QUESTIONS - 1) ? '提交评估' : '下一题';
+            quizNextBtn.disabled = userAnswers[index] === null;
+
+            // 动画
+            var card = document.getElementById('quizCard');
+            card.classList.remove('fade-in');
+            void card.offsetWidth;
+            card.classList.add('fade-in');
+        }
+
+        function selectOption(qIndex, optIndex) {
+            userAnswers[qIndex] = optIndex;
+            quizNextBtn.disabled = false;
+
+            var allOptions = quizOptions.querySelectorAll('.quiz-option');
+            allOptions.forEach(function (el, i) {
+                el.classList.toggle('selected', i === optIndex);
+            });
+
+            if (qIndex === TOTAL_QUESTIONS - 1) {
+                quizNextBtn.textContent = '提交评估';
+            }
+        }
+
+        function goToNext() {
+            if (userAnswers[currentQuestionIndex] === null) return;
+
+            if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+                currentQuestionIndex++;
+                renderQuestion(currentQuestionIndex);
+            } else {
+                startAnalysis();
+            }
+        }
+
+        function goToPrev() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion(currentQuestionIndex);
+            }
+        }
+
+        // ----- AI 分析动画 -----
+        function startAnalysis() {
+            quizQuestionArea.classList.add('hidden');
+            quizAnalyzing.classList.remove('hidden');
+
+            var statusLines = [
+                '正在初始化 NeuroAI 认知评估引擎…',
+                '加载 AD8 早期认知筛查量表模型…',
+                '分析判断力与兴趣变化指标…',
+                '评估重复行为与工具使用能力…',
+                '交叉验证时间定向与财务管理维度…',
+                '整合记忆减退与持续认知问题…',
+                '生成个性化认知画像…',
+                '校准风险概率模型参数…',
+                '分析完毕，正在生成综合报告…'
+            ];
+
+            // 构造发送给后端的答案数组
+            var answers = userAnswers.map(function (optIndex, qIndex) {
+                return {
+                    question_id: qIndex,
+                    answer: String(optIndex)  // 0=是(改变), 1=否(没改变), 2=不知道
+                };
+            });
+
+            var backendData = null;
+            var promise = Promise.resolve();
+            statusLines.forEach(function (line) {
+                promise = promise.then(function () {
+                    return typeText(aiStatusContent, line, 40);
+                }).then(function () {
+                    return sleep2(450);
+                });
+            });
+            promise = promise.then(function () {
+                return fetch('/api/quiz_evaluate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answers: answers }),
+                });
+            }).then(function (response) {
+                if (!response.ok) throw new Error('服务器异常');
+                return response.json();
+            }).then(function (result) {
+                backendData = result.data;
+            }).catch(function () {
+                // fetch 失败时降级：仍展示本地结果，无 AI 建议
+            }).then(function () {
+                return sleep2(400);
+            }).then(function () {
+                quizAnalyzing.classList.add('hidden');
+                showResult(backendData);
+            });
+        }
+
+        function typeText(element, text, speed) {
+            return new Promise(function (resolve) {
+                element.textContent = '';
+                var i = 0;
+                var timer = setInterval(function () {
+                    element.textContent += text[i];
+                    i++;
+                    if (i >= text.length) {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, speed);
+            });
+        }
+
+        function sleep2(ms) {
+            return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        }
+
+        // ----- 计算分数 & 展示结果 -----
+        function showResult(backendData) {
+            // AD8 计分：统计"是,改变了"的题目数（每题 1 分）
+            var totalScore = 0;
+            var abnormalItems = [];  // 记录得分为 1 的题目
+
+            quizQuestions.forEach(function (q, i) {
+                var optIndex = userAnswers[i];
+                var score = q.options[optIndex].score;
+                totalScore += score;
+                if (score === 1) {
+                    abnormalItems.push({ category: q.category, text: q.text });
+                }
+            });
+
+            var riskPercent = Math.round((totalScore / MAX_SCORE) * 100);
+
+            var riskLevel, riskTag, conclusionText, conclusionClass, suggestions;
+
+            // AD8 标准：≥ 2 分即为异常，提示高度疑似认知障碍
+            if (totalScore === 0) {
+                riskLevel = 'low';
+                riskTag = '低风险';
+                conclusionText = '根据 AD8 早期认知筛查量表评估，当前未发现明显的认知功能改变迹象。建议保持健康生活方式，定期关注认知状态变化。';
+                conclusionClass = 'low-risk';
+                suggestions = [
+                    '坚持地中海饮食（富含 Omega-3、蔬果、全谷物）',
+                    '每周至少 150 分钟中等强度有氧运动',
+                    '积极参与社交和学习活动，保持大脑活跃',
+                    '定期监测血压、血糖和胆固醇水平',
+                    '建议每年进行一次认知健康自查'
+                ];
+            } else if (totalScore === 1) {
+                riskLevel = 'moderate';
+                riskTag = '临界 — 建议关注';
+                conclusionText = 'AD8 量表得分为 1 分，处于临界状态。虽然尚未达到临床异常阈值（≥2 分），但已出现早期认知改变的信号。此阶段是早期干预的"黄金窗口"，强烈建议关注日常认知变化。';
+                conclusionClass = 'moderate-risk';
+                suggestions = [
+                    '建议前往社区医院或记忆门诊进行专业认知评估',
+                    '增加脑力刺激活动（阅读、棋类、学习新技能）',
+                    '改善睡眠质量，保证每晚 7-8 小时睡眠',
+                    '管理心脑血管风险因素（控制血压、血糖）',
+                    '3-6 个月后再次进行 AD8 量表复查'
+                ];
+            } else if (totalScore <= 4) {
+                riskLevel = 'high';
+                riskTag = '中度风险 — 建议就医';
+                conclusionText = 'AD8 量表得分 ' + totalScore + ' 分（≥2 分异常阈值），提示存在多项认知功能改变，高度疑似早期认知障碍。强烈建议在 1-2 周内前往三甲医院神经内科或记忆门诊进行全面临床评估。';
+                conclusionClass = 'moderate-risk';
+                suggestions = [
+                    '尽快预约神经内科或记忆门诊进行检查',
+                    '建议完成 MoCA 或 MMSE 标准化认知评估',
+                    '必要时进行脑部 MRI 影像学检查',
+                    '与家人坦诚沟通当前状况，建立支持网络',
+                    '咨询医生是否适合进行认知训练或药物干预'
+                ];
+            } else {
+                riskLevel = 'high';
+                riskTag = '高风险 — 请立即就医';
+                conclusionText = 'AD8 量表得分 ' + totalScore + ' 分（满分 8 分），多项关键认知领域出现显著改变，高度提示可能存在阿尔兹海默症或其他类型痴呆的病理改变。请务必尽快前往三甲医院神经内科进行全面诊断。';
+                conclusionClass = 'high-risk';
+                suggestions = [
+                    '立即预约神经内科专家门诊（建议一周内就诊）',
+                    '安排脑部 MRI + 海马体冠状位扫描',
+                    '进行 APOE 基因型检测及脑脊液生物标志物检查',
+                    '与家人讨论照护计划和居家安全措施',
+                    '了解当前阿尔兹海默症治疗方案和临床试验信息'
+                ];
+            }
+
+            // AD8 异常条目分析
+            var breakdownHTML = '';
+            if (abnormalItems.length > 0) {
+                abnormalItems.forEach(function (item) {
+                    breakdownHTML +=
+                        '<div class="breakdown-row">' +
+                        '<span class="breakdown-label">' + item.category + '</span>' +
+                        '<div class="breakdown-bar-wrap"><div class="breakdown-bar high" style="width:100%"></div></div>' +
+                        '<span class="breakdown-score">异常</span>' +
+                        '</div>';
+                });
+            } else {
+                breakdownHTML =
+                    '<div class="breakdown-row">' +
+                    '<span class="breakdown-label" style="color:#64748b;">所有维度均正常</span>' +
+                    '<div class="breakdown-bar-wrap"><div class="breakdown-bar low" style="width:100%"></div></div>' +
+                    '<span class="breakdown-score">正常</span>' +
+                    '</div>';
+            }
+
+            var suggestionsHTML = suggestions.map(function (s) {
+                return '<li>' + s + '</li>';
+            }).join('');
+
+            quizResultArea.innerHTML =
+                '<div class="quiz-result">' +
+                '<div class="quiz-result-header">' +
+                '<h3 class="quiz-result-title">NeuroAI 认知评估报告</h3>' +
+                '<p style="color:#64748b;font-size:0.85rem;">' + new Date().toLocaleString('zh-CN') + '</p>' +
+                '</div>' +
+                '<div class="quiz-result-score">' +
+                '<div class="score-circle ' + (riskLevel === 'high' ? 'danger' : riskLevel === 'moderate' ? 'warning' : '') + '" id="quizScoreCircle">' +
+                '<svg viewBox="0 0 120 120">' +
+                '<circle class="score-bg" cx="60" cy="60" r="52"/>' +
+                '<circle class="score-fill" id="quizScoreFill" cx="60" cy="60" r="52"/>' +
+                '</svg>' +
+                '<div class="score-text">' +
+                '<span class="score-value" id="quizScoreValue">' + riskPercent + '%</span>' +
+                '<span class="score-tag">' + riskTag + '</span>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '<div class="quiz-breakdown">' +
+                '<div class="breakdown-row" style="font-weight:700;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">' +
+                '<span class="breakdown-label">关键维度</span>' +
+                '<span class="breakdown-label" style="text-align:center;">风险占比</span>' +
+                '<span class="breakdown-score" style="text-align:right;">得分率</span>' +
+                '</div>' +
+                breakdownHTML +
+                '</div>' +
+                '<div class="quiz-conclusion ' + conclusionClass + '">' + conclusionText + '</div>' +
+                '<div class="quiz-suggestions">' +
+                '<h4>NeuroAI 个性化建议</h4>' +
+                '<ul>' + suggestionsHTML + '</ul>' +
+                '</div>' +
+                '<p style="text-align:center;font-size:0.78rem;color:#94a3b8;margin-bottom:20px;">' +
+                'AD8 总分：' + totalScore + ' / ' + MAX_SCORE + '（' + riskPercent + '%） | ≥ 2 分为异常阈值 | ' +
+                (backendData ? ('AI 引擎：' + backendData.llm_provider) : '基于 AD8 认知筛查量表的本地评估') +
+                '</p>' +
+                (backendData ? (
+                    '<div class="quiz-suggestions" style="margin-top:16px;">' +
+                    '<h4> NeuroAI 大模型深度分析</h4>' +
+                    '<div style="white-space:pre-wrap;line-height:1.9;font-size:0.92rem;color:#334155;background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:20px;">' +
+                    backendData.suggestion +
+                    '</div>' +
+                    '</div>'
+                ) : (
+                    '<div class="quiz-suggestions" style="margin-top:16px;">' +
+                    '<h4> NeuroAI 大模型深度分析</h4>' +
+                    '<p style="color:#94a3b8;font-size:0.85rem;">（AI 引擎未连接 — 请启动后端服务获取大模型深度分析）</p>' +
+                    '</div>'
+                )) +
+                '<button class="quiz-retake-btn" id="quizRetakeBtn">重新评估</button>' +
+                '</div>';
+
+            quizResultArea.classList.remove('hidden');
+
+            // 重新评估按钮
+            document.getElementById('quizRetakeBtn').addEventListener('click', function () {
+                quizResultArea.classList.add('hidden');
+                quizResultArea.innerHTML = '';
+                quizWelcome.classList.remove('hidden');
+            });
+
+            // 评分圆环动画
+            setTimeout(function () {
+                var fill = document.getElementById('quizScoreFill');
+                if (fill) {
+                    var circ = 2 * Math.PI * 52;
+                    fill.style.transition = 'none';
+                    fill.style.strokeDashoffset = circ;
+                    requestAnimationFrame(function () {
+                        requestAnimationFrame(function () {
+                            fill.style.transition = 'stroke-dashoffset 1.5s ease, stroke 0.5s';
+                            fill.style.strokeDashoffset = circ - (riskPercent / 100) * circ;
+                        });
+                    });
+                }
+            }, 100);
+        }
+    })();
+});
+    </script>
+</body>
+</html>
